@@ -3,7 +3,6 @@ import { Box, CssBaseline, ThemeProvider } from "@mui/material";
 import { ColorModeContext, useMode } from "./theme";
 import Header1 from "./components/header/Header1";
 import Header2 from "./components/header/Header2";
-import Header3 from "./components/header/Header3";
 import ScrollToTop from "./components/scroll/ScrollToTop";
 import Home from "./pages/Home";
 import Footer from "./components/footer/footer";
@@ -29,7 +28,6 @@ function App() {
                 <Router>
                     <Header1 />
                     <Header2 />
-                    <Header3 />
 
                     <Box
                         bgcolor={

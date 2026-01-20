@@ -9,6 +9,7 @@ import {
     Typography,
     useTheme,
 } from "@mui/material";
+import { styled, alpha } from "@mui/material/styles";
 import {
     DarkModeOutlined,
     ExpandMore,
@@ -25,12 +26,40 @@ import Menu from "@mui/material/Menu";
 
 const options = ["AR", "EN"];
 
+const TopBar = styled(Box)(() => ({
+    background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)",
+    py: "6px",
+}));
+
+const HotBadge = styled(Typography)(() => ({
+    marginRight: 12,
+    padding: "4px 12px",
+    background: "linear-gradient(135deg, #e94560 0%, #ff6b6b 100%)",
+    borderRadius: "20px",
+    fontSize: "11px",
+    fontWeight: 700,
+    color: "#fff",
+    textTransform: "uppercase",
+    letterSpacing: "0.5px",
+}));
+
+const SocialIcon = styled(IconButton)(({ theme }) => ({
+    color: alpha("#fff", 0.7),
+    padding: 6,
+    transition: "all 0.3s ease",
+    "&:hover": {
+        color: "#e94560",
+        transform: "translateY(-2px)",
+    },
+}));
+
 const Header1 = () => {
     const colorMode = useContext(ColorModeContext);
     const theme = useTheme();
     const [anchorEl, setAnchorEl] = useState(null);
     const [selectedIndex, setSelectedIndex] = useState(1);
     const open = Boolean(anchorEl);
+
     const handleClickListItem = (event) => {
         setAnchorEl(event.currentTarget);
     };
@@ -45,105 +74,90 @@ const Header1 = () => {
     };
 
     return (
-        <Box
+        <TopBar
             sx={{
-                bgcolor: "#8A784E",
-                py: "4px",
-                borderBottomRightRadius: 4,
-                borderBottomLeftRadius: 4,
+                py: "8px",
             }}
         >
             <Container maxWidth="xl">
                 <Stack direction={"row"} alignItems={"center"}>
-                    <Typography
-                        sx={{
-                            mr: 2,
-                            p: "4px 10px",
-                            bgcolor: "#452829",
-                            borderRadius: "12px",
-                            fontSize: "12px",
-                            fontWeight: "bold",
-                            color: "#8A784E",
-                        }}
-                        variant="body2"
-                    >
+                    <HotBadge variant="body2">
                         HOT
-                    </Typography>
+                    </HotBadge>
 
                     <Typography
                         sx={{
-                            fontSize: "12px",
-                            fontWeight: 300,
-                            color: "#452829",
+                            fontSize: "13px",
+                            fontWeight: 400,
+                            color: alpha("#fff", 0.85),
                         }}
                         variant="body2"
                     >
-                        Free Express Shipping
+                        Free Express Shipping on orders over $99
                     </Typography>
 
                     <Box flexGrow={1} />
 
-                    <div>
+                    <IconButton
+                        onClick={() => {
+                            localStorage.setItem(
+                                "mode",
+                                theme.palette.mode === "dark"
+                                    ? "light"
+                                    : "dark"
+                            );
+                            colorMode.toggleColorMode();
+                        }}
+                        sx={{
+                            color: alpha("#fff", 0.7),
+                            transition: "all 0.3s ease",
+                            "&:hover": {
+                                color: "#e94560",
+                            },
+                        }}
+                    >
                         {theme.palette.mode === "light" ? (
-                            <IconButton
-                                onClick={() => {
-                                    localStorage.setItem(
-                                        "mode",
-                                        theme.palette.mode === "dark"
-                                            ? "light"
-                                            : "dark"
-                                    );
-                                    colorMode.toggleColorMode();
-                                }}
-                                color="inherit"
-                            >
-                                <LightModeOutlined
-                                    sx={{ fontSize: "25px", color: "#452829" }}
-                                />
-                            </IconButton>
+                            <LightModeOutlined sx={{ fontSize: "20px" }} />
                         ) : (
-                            <IconButton
-                                onClick={() => {
-                                    localStorage.setItem(
-                                        "mode",
-                                        theme.palette.mode === "dark"
-                                            ? "light"
-                                            : "dark"
-                                    );
-                                    colorMode.toggleColorMode();
-                                }}
-                                color="inherit"
-                            >
-                                <DarkModeOutlined sx={{ fontSize: "25px" }} />
-                            </IconButton>
+                            <DarkModeOutlined sx={{ fontSize: "20px" }} />
                         )}
-                    </div>
+                    </IconButton>
 
                     <List
                         component="nav"
-                        aria-label="Device settings"
+                        aria-label="Language settings"
                         sx={{ p: 0, m: 0 }}
                     >
                         <ListItem
                             id="lock-button"
                             aria-haspopup="listbox"
                             aria-controls="lock-menu"
-                            aria-label="when device is locked"
+                            aria-label="language selection"
                             aria-expanded={open ? "true" : undefined}
                             onClick={handleClickListItem}
-                            sx={{ "&:hover": { cursor: "pointer" }, px: 1 }}
+                            sx={{
+                                "&:hover": { cursor: "pointer" },
+                                px: 1,
+                                py: 0.5,
+                                borderRadius: 1,
+                                transition: "all 0.3s ease",
+                                "&:hover": {
+                                    background: alpha("#fff", 0.1),
+                                },
+                            }}
                         >
                             <ListItemText
                                 sx={{
                                     ".MuiTypography-root": {
-                                        fontSize: "11px",
-                                        color: "#452829",
+                                        fontSize: "12px",
+                                        color: alpha("#fff", 0.85),
+                                        fontWeight: 500,
                                     },
                                 }}
                                 secondary={options[selectedIndex]}
                             />
                             <ExpandMore
-                                sx={{ fontSize: "16px", color: "#452829" }}
+                                sx={{ fontSize: "16px", color: alpha("#fff", 0.7) }}
                             />
                         </ListItem>
                     </List>
@@ -157,13 +171,19 @@ const Header1 = () => {
                             "aria-labelledby": "lock-button",
                             role: "listbox",
                         }}
+                        sx={{
+                            "& .MuiPaper-root": {
+                                borderRadius: 2,
+                                minWidth: 80,
+                            },
+                        }}
                     >
                         {options.map((option, index) => (
                             <MenuItem
                                 sx={{
-                                    fontSize: "11px",
-                                    p: "3px 10px",
-                                    minHeight: "10px",
+                                    fontSize: "12px",
+                                    p: "8px 16px",
+                                    fontWeight: index === selectedIndex ? 600 : 400,
                                 }}
                                 key={option}
                                 selected={index === selectedIndex}
@@ -176,28 +196,20 @@ const Header1 = () => {
                         ))}
                     </Menu>
 
-                    <TwitterIcon
-                        sx={{
-                            fontSize: "16px",
-                            color: "#452829",
-                        }}
-                    />
-                    <FacebookIcon
-                        sx={{
-                            fontSize: "16px",
-                            mx: 1,
-                            color: "#452829",
-                        }}
-                    />
-                    <InstagramIcon
-                        sx={{
-                            fontSize: "16px",
-                            color: "#452829",
-                        }}
-                    />
+                    <Stack direction="row" ml={1}>
+                        <SocialIcon size="small">
+                            <TwitterIcon sx={{ fontSize: "16px" }} />
+                        </SocialIcon>
+                        <SocialIcon size="small">
+                            <FacebookIcon sx={{ fontSize: "16px" }} />
+                        </SocialIcon>
+                        <SocialIcon size="small">
+                            <InstagramIcon sx={{ fontSize: "16px" }} />
+                        </SocialIcon>
+                    </Stack>
                 </Stack>
             </Container>
-        </Box>
+        </TopBar>
     );
 };
 

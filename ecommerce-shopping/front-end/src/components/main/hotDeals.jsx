@@ -8,21 +8,123 @@ import {
     Stack,
     Typography,
     Chip,
-    CircularProgress,
+    useTheme,
 } from "@mui/material";
-import Card from "@mui/material/Card";
-import CardActions from "@mui/material/CardActions";
-import CardContent from "@mui/material/CardContent";
-import CardMedia from "@mui/material/CardMedia";
+import { styled, alpha } from "@mui/material/styles";
 import AddShoppingCartOutlinedIcon from "@mui/icons-material/AddShoppingCartOutlined";
-import { Close } from "@mui/icons-material";
+import { Close, FavoriteBorder, Visibility, LocalOffer } from "@mui/icons-material";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import ProductDetails from "./ProductDetails";
 // @ts-ignore
-import  products  from "../../data/products"; // استيراد المنتجات من ملف خارجي
+import products from "../../data/products";
+
+const SectionTitle = styled(Typography)(() => ({
+    fontWeight: 800,
+    background: "linear-gradient(135deg, #2d3436 0%, #636e72 100%)",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+    letterSpacing: "-0.5px",
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+}));
+
+const ProductCard = styled(motion.div)(({ theme }) => ({
+    position: "relative",
+    maxWidth: 350,
+    width: "100%",
+    margin: "0 auto",
+    borderRadius: theme.spacing(2),
+    overflow: "hidden",
+    background: `linear-gradient(145deg, ${theme.palette.background.paper} 0%, ${alpha(theme.palette.background.default, 0.8)} 100%)`,
+    boxShadow: `0 4px 20px ${alpha(theme.palette.common.black, 0.08)}`,
+    border: `1px solid ${alpha(theme.palette.divider, 0.1)}`,
+    transition: "all 0.4s ease",
+    "&:hover": {
+        transform: "translateY(-8px)",
+        boxShadow: `0 20px 40px ${alpha(theme.palette.common.black, 0.15)}`,
+    },
+    "&:hover .product-actions": {
+        opacity: 1,
+        transform: "translateX(0)",
+    },
+    "&:hover .product-image": {
+        transform: "scale(1.08)",
+    },
+}));
+
+const ProductImageContainer = styled(Box)(() => ({
+    position: "relative",
+    overflow: "hidden",
+    aspectRatio: "1/1",
+}));
+
+const ProductImage = styled("img")(() => ({
+    width: "100%",
+    height: "100%",
+    objectFit: "cover",
+    transition: "transform 0.5s ease",
+}));
+
+const DiscountBadge = styled(Chip)(() => ({
+    position: "absolute",
+    top: 12,
+    left: 12,
+    background: "linear-gradient(135deg, #e94560 0%, #ff6b6b 100%)",
+    color: "#fff",
+    fontWeight: 700,
+    fontSize: "0.75rem",
+    height: 28,
+    borderRadius: 8,
+    boxShadow: `0 4px 12px ${alpha("#e94560", 0.4)}`,
+}));
+
+const ProductActions = styled(Stack)(({ theme }) => ({
+    position: "absolute",
+    top: theme.spacing(1.5),
+    right: theme.spacing(1.5),
+    opacity: 0,
+    transform: "translateX(10px)",
+    transition: "all 0.3s ease",
+    gap: theme.spacing(0.75),
+}));
+
+const ActionButton = styled(IconButton)(({ theme }) => ({
+    background: alpha(theme.palette.background.paper, 0.9),
+    backdropFilter: "blur(10px)",
+    borderRadius: theme.spacing(1),
+    width: 36,
+    height: 36,
+    transition: "all 0.3s ease",
+    "&:hover": {
+        background: "#e94560",
+        color: "#fff",
+        transform: "scale(1.1)",
+    },
+}));
+
+const ProductContent = styled(Box)(({ theme }) => ({
+    padding: theme.spacing(2),
+}));
+
+const AddToCartButton = styled(Button)(() => ({
+    borderRadius: 12,
+    padding: "10px 20px",
+    background: "linear-gradient(135deg, #e94560 0%, #ff6b6b 100%)",
+    color: "#fff",
+    fontWeight: 600,
+    textTransform: "none",
+    transition: "all 0.3s ease",
+    boxShadow: `0 4px 15px ${alpha("#e94560", 0.3)}`,
+    "&:hover": {
+        transform: "translateY(-2px)",
+        boxShadow: `0 6px 20px ${alpha("#e94560", 0.4)}`,
+    },
+}));
 
 const Offers = () => {
+    const theme = useTheme();
     const [open, setOpen] = useState(false);
     const [clickedProduct, setClickedProduct] = useState({});
 
@@ -32,16 +134,20 @@ const Offers = () => {
     };
     const handleClose = () => setOpen(false);
 
-    // فلترة المنتجات التي عليها عروض
     const offerProducts = products.filter((p) => p.isOffer);
 
     return (
-        <Container sx={{ py: 9 }}>
+        <Container sx={{ py: { xs: 4, md: 8 } }} maxWidth="xl">
             <Box mb={4}>
-                <Typography variant="h5" fontWeight="bold">
-                    🔥 Hot Deals
-                </Typography>
-                <Typography fontWeight={300} variant="body1">
+                <SectionTitle variant="h4">
+                    <LocalOffer sx={{ color: "#e94560" }} />
+                    Hot Deals
+                </SectionTitle>
+                <Typography
+                    color="text.secondary"
+                    variant="body1"
+                    sx={{ mt: 0.5 }}
+                >
                     Best offers and discounts on trending products
                 </Typography>
             </Box>
@@ -49,11 +155,16 @@ const Offers = () => {
             <AnimatePresence>
                 <Box
                     display="grid"
-                    gridTemplateColumns="repeat(auto-fill, minmax(280px, 1fr))"
-                    gap={4}
+                    gridTemplateColumns={{
+                        xs: "repeat(1, 1fr)",
+                        sm: "repeat(2, 1fr)",
+                        md: "repeat(3, 1fr)",
+                        lg: "repeat(4, 1fr)",
+                    }}
+                    gap={3}
                 >
                     {offerProducts.length > 0 ? (
-                        offerProducts.map((product) => {
+                        offerProducts.map((product, index) => {
                             const {
                                 id,
                                 productTitle,
@@ -68,172 +179,180 @@ const Offers = () => {
                             const discount = discountPercent
                                 ? discountPercent
                                 : oldPrice
-                                ? Math.round(
-                                      ((oldPrice - productPrice) / oldPrice) *
-                                          100
-                                  )
-                                : 0;
+                                    ? Math.round(
+                                        ((oldPrice - productPrice) / oldPrice) *
+                                        100
+                                    )
+                                    : 0;
 
                             return (
-                                <Card
-                                    component={motion.section}
-                                    layout
-                                    initial={{ transform: "scale(0)" }}
-                                    animate={{ transform: "scale(1)" }}
+                                <ProductCard
+                                    initial={{ opacity: 0, scale: 0.9 }}
+                                    animate={{ opacity: 1, scale: 1 }}
                                     transition={{
-                                        duration: 1.3,
-                                        type: "spring",
-                                        stiffness: 50,
+                                        duration: 0.4,
+                                        delay: index * 0.05,
+                                        ease: "easeOut",
                                     }}
                                     key={id}
-                                    sx={{
-                                        maxWidth: 333,
-                                        mt: 2,
-                                        position: "relative",
-                                        overflow: "hidden",
-                                        ":hover .MuiCardMedia-root ": {
-                                            rotate: "1deg",
-                                            scale: "1.1",
-                                            transition: "0.35s",
-                                        },
-                                    }}
                                 >
-                                    {discount > 0 && (
-                                        <Chip
-                                            label={`-${discount}%`}
-                                            color="error"
-                                            sx={{
-                                                position: "absolute",
-                                                top: 10,
-                                                left: 10,
-                                                fontWeight: "bold",
-                                            }}
+                                    <ProductImageContainer>
+                                        <ProductImage
+                                            className="product-image"
+                                            src={productimg?.[0]}
+                                            alt={productTitle}
                                         />
-                                    )}
-
-                                    <CardMedia
-                                        sx={{ height: 277, borderRadius: 1 }}
-                                        image={productimg?.[0]}
-                                        title={productTitle}
-                                    />
-
-                                    <CardContent>
-                                        <Stack
-                                            direction={"row"}
-                                            justifyContent={"space-between"}
-                                            alignItems={"center"}
-                                        >
-                                            <Typography
-                                                gutterBottom
-                                                variant="h6"
-                                                component="div"
+                                        {discount > 0 && (
+                                            <DiscountBadge
+                                                label={`-${discount}%`}
+                                                size="small"
+                                            />
+                                        )}
+                                        <ProductActions className="product-actions">
+                                            <ActionButton size="small">
+                                                <FavoriteBorder fontSize="small" />
+                                            </ActionButton>
+                                            <ActionButton
+                                                size="small"
+                                                onClick={() => handleClickOpen(product)}
                                             >
-                                                {productTitle}
-                                            </Typography>
+                                                <Visibility fontSize="small" />
+                                            </ActionButton>
+                                        </ProductActions>
+                                    </ProductImageContainer>
 
-                                            <Box textAlign="right">
+                                    <ProductContent>
+                                        <Typography
+                                            variant="subtitle1"
+                                            fontWeight={600}
+                                            sx={{
+                                                mb: 0.5,
+                                                whiteSpace: "nowrap",
+                                                overflow: "hidden",
+                                                textOverflow: "ellipsis",
+                                            }}
+                                        >
+                                            {productTitle}
+                                        </Typography>
+
+                                        <Typography
+                                            variant="body2"
+                                            color="text.secondary"
+                                            sx={{
+                                                mb: 1.5,
+                                                display: "-webkit-box",
+                                                WebkitLineClamp: 2,
+                                                WebkitBoxOrient: "vertical",
+                                                overflow: "hidden",
+                                                minHeight: 40,
+                                            }}
+                                        >
+                                            {productDescription}
+                                        </Typography>
+
+                                        <Stack
+                                            direction="row"
+                                            alignItems="center"
+                                            justifyContent="space-between"
+                                            mb={2}
+                                        >
+                                            <Stack direction="row" alignItems="center" gap={1}>
                                                 {oldPrice && (
                                                     <Typography
-                                                        variant="h6"
+                                                        variant="body2"
                                                         sx={{
-                                                            color: "red",
-                                                            textDecoration:
-                                                                "line-through",
+                                                            color: "text.secondary",
+                                                            textDecoration: "line-through",
                                                         }}
                                                     >
                                                         ${oldPrice}
                                                     </Typography>
                                                 )}
                                                 <Typography
-                                                    variant="subtitle1"
+                                                    variant="h6"
                                                     sx={{
-                                                        color: "text.secondary",
-                                                        fontWeight: "bold",
+                                                        fontWeight: 700,
+                                                        color: "#e94560",
                                                     }}
                                                 >
                                                     ${productPrice}
                                                 </Typography>
-                                            </Box>
+                                            </Stack>
+                                            <Rating
+                                                precision={0.5}
+                                                name="read-only"
+                                                value={productRating}
+                                                readOnly
+                                                size="small"
+                                                sx={{
+                                                    "& .MuiRating-iconFilled": {
+                                                        color: "#ffc107",
+                                                    },
+                                                }}
+                                            />
                                         </Stack>
 
-                                        <Typography
-                                            variant="body2"
-                                            color="text.secondary"
-                                            sx={{
-                                                mt: 1,
-                                                height: 40,
-                                                overflow: "hidden",
-                                                textOverflow: "ellipsis",
-                                            }}
+                                        <AddToCartButton
+                                            fullWidth
+                                            onClick={() => handleClickOpen(product)}
+                                            startIcon={<AddShoppingCartOutlinedIcon />}
                                         >
-                                            {productDescription}
-                                        </Typography>
-                                    </CardContent>
-
-                                    <CardActions
-                                        sx={{ justifyContent: "space-between" }}
-                                    >
-                                        <Button
-                                            onClick={() =>
-                                                handleClickOpen(product)
-                                            }
-                                            sx={{ textTransform: "capitalize" }}
-                                            size="large"
-                                        >
-                                            <AddShoppingCartOutlinedIcon
-                                                sx={{ mr: 1 }}
-                                                fontSize="small"
-                                            />
-                                            add to cart
-                                        </Button>
-                                        <Rating
-                                            precision={0.1}
-                                            name="read-only"
-                                            value={productRating}
-                                            readOnly
-                                        />
-                                    </CardActions>
-                                </Card>
+                                            Add to Cart
+                                        </AddToCartButton>
+                                    </ProductContent>
+                                </ProductCard>
                             );
                         })
                     ) : (
-                        <Typography
-                            variant="h6"
-                            textAlign="center"
-                            color="text.secondary"
-                            sx={{ gridColumn: "1 / -1", mt: 5 }}
+                        <Box
+                            sx={{
+                                gridColumn: "1 / -1",
+                                py: 8,
+                                textAlign: "center",
+                            }}
                         >
-                            No offers available
-                        </Typography>
+                            <Typography
+                                variant="h6"
+                                color="text.secondary"
+                            >
+                                No offers available
+                            </Typography>
+                        </Box>
                     )}
                 </Box>
             </AnimatePresence>
 
             <Dialog
                 sx={{
-                    ".MuiPaper-root": { minWidth: { xs: "100%", md: 800 } },
+                    "& .MuiPaper-root": {
+                        minWidth: { xs: "95%", sm: "80%", md: 800 },
+                        maxWidth: 900,
+                        borderRadius: 3,
+                        overflow: "hidden",
+                    },
                 }}
                 open={open}
                 onClose={handleClose}
-                aria-labelledby="alert-dialog-title"
-                aria-describedby="alert-dialog-description"
             >
                 <IconButton
                     sx={{
-                        ":hover": {
-                            color: "red",
-                            rotate: "180deg",
-                            transition: "0.3s",
-                        },
                         position: "absolute",
-                        top: 0,
+                        top: 10,
                         right: 10,
+                        zIndex: 10,
+                        background: alpha(theme.palette.background.paper, 0.9),
+                        backdropFilter: "blur(10px)",
+                        transition: "all 0.3s ease",
+                        "&:hover": {
+                            background: "#e94560",
+                            color: "#fff",
+                            transform: "rotate(90deg)",
+                        },
                     }}
                     onClick={handleClose}
                 >
                     <Close />
                 </IconButton>
-
                 <ProductDetails clickedProduct={clickedProduct} />
             </Dialog>
         </Container>
